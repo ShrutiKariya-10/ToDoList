@@ -38,9 +38,14 @@ function App() {
   const [loading, setLoading] = useState(false);
 
   const [search, setSearch] = useState("");
+
+  // Keeping these because they are used when editing.
+  // Formik will receive these values through props.
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+
   const [editNote, setEditNote] = useState(null);
+
   // ---------------- Refresh ----------------
 
   const refreshNotes = () => {
@@ -60,27 +65,25 @@ function App() {
     }, 1500);
   };
 
-  // ---------------- Add / Update ----------------
+  // ---------------- Add Note ----------------
 
-  const handleSubmit = () => {
-    if (!title.trim() || !description.trim()) return;
-
-
-    else {
-      setNotes([
-        {
-          id: Date.now(),
-          title,
-          description,
-          pinned: false,
-          archived: false,
-          color: "bg-[#2d2e30]",
-          reminder: "",
-          image: "",
-        },
-        ...notes,
-      ]);
+  const handleSubmit = (values) => {
+    if (!values.title.trim() || !values.description.trim()) {
+      return;
     }
+
+    const newNote = {
+      id: Date.now(),
+      title: values.title,
+      description: values.description,
+      pinned: false,
+      archived: false,
+      color: "bg-[#2d2e30]",
+      reminder: "",
+      image: "",
+    };
+
+    setNotes((prev) => [newNote, ...prev]);
 
     setTitle("");
     setDescription("");
@@ -119,6 +122,7 @@ function App() {
       );
     }
   };
+
   // ---------------- Empty Bin ----------------
 
   const emptyBin = () => {
@@ -138,7 +142,6 @@ function App() {
   };
 
   const saveEdit = () => {
-
     if (!editNote.title.trim() || !editNote.description.trim()) {
       return;
     }
@@ -153,6 +156,7 @@ function App() {
 
     setEditNote(null);
   };
+
   // ---------------- Pin ----------------
 
   const togglePin = (id) => {
@@ -169,7 +173,6 @@ function App() {
   };
 
   // ---------------- Archive ----------------
-
   const toggleArchive = (id) => {
     setNotes(
       notes.map((note) =>
@@ -299,6 +302,7 @@ function App() {
         .toLowerCase()
         .includes(search.toLowerCase())
   );
+
   // ---------------- Loading Screen ----------------
 
   if (loading) {
@@ -314,9 +318,9 @@ function App() {
       </div>
     );
   }
-
   return (
     <div className="min-h-screen bg-[#202124] text-white">
+
       <Navbar
         search={search}
         setSearch={setSearch}
@@ -326,6 +330,7 @@ function App() {
       />
 
       <div className="flex">
+
         <Sidebar
           page={page}
           setPage={setPage}
@@ -336,13 +341,13 @@ function App() {
           className={`flex-1 p-8 transition-all duration-300 ${sidebarOpen ? "" : "ml-0"
             }`}
         >
+
           {page !== "bin" && (
             <NoteForm
               title={title}
               description={description}
-              setTitle={setTitle}
-              setDescription={setDescription}
               handleSubmit={handleSubmit}
+              editId={null}
             />
           )}
 
@@ -362,15 +367,20 @@ function App() {
             addImage={addImage}
             removeImage={removeImage}
           />
+
         </main>
+
       </div>
+
+
       <EditModal
         editNote={editNote}
         setEditNote={setEditNote}
         saveEdit={saveEdit}
       />
+
     </div>
   );
 }
 
-export default App;                                                                                             
+export default App;

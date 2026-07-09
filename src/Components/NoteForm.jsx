@@ -1,30 +1,50 @@
-import { useState } from "react";
-import {
-  Bell,
-  Image,
-  Pencil,
-  CheckSquare,
-} from "lucide-react";
+import { useState, useEffect } from "react";
+import { Image } from "lucide-react";
+import { useFormik } from "formik";
+import * as Yup from "yup";
 
 function NoteForm({
   title,
   description,
-  setTitle,
-  setDescription,
   handleSubmit,
   editId,
 }) {
   const [open, setOpen] = useState(false);
 
-  const submit = () => {
-    handleSubmit();
-    setOpen(false);
-  };
+  const formik = useFormik({
+    enableReinitialize: true,
+    initialValues: {
+      title: title || "",
+      description: description || "",
+    },
+    validationSchema: Yup.object({
+      title: Yup.string()
+        .trim()
+        .required("Title is required"),
+      description: Yup.string()
+        .trim()
+        .required("Description is required"),
+    }),
+    onSubmit: (values, { resetForm }) => {
+      handleSubmit(values);
+      setOpen(false);
+
+      if (!editId) {
+        resetForm();
+      }
+    },
+  });
+
+  useEffect(() => {
+    formik.setValues({
+      title: title || "",
+      description: description || "",
+    });
+  }, [title, description]);
 
   return (
     <div className="mb-10 flex justify-center">
       <div className="w-full max-w-xl rounded-xl border border-gray-700 bg-[#2d2e30] shadow-lg">
-
         {!open ? (
           <div
             onClick={() => setOpen(true)}
@@ -33,55 +53,62 @@ function NoteForm({
             <span className="text-gray-300">Take a note...</span>
 
             <div className="flex gap-4 text-gray-400">
-              {/* <CheckSquare size={20} /> */}
-              {/* <Pencil size={20} /> */}
               <Image size={20} />
             </div>
           </div>
         ) : (
-          <div className="p-5">
-
+          <form onSubmit={formik.handleSubmit} className="p-5">
             <input
               type="text"
+              name="title"
               placeholder="Title"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              className="mb-4 w-full bg-transparent text-lg font-semibold text-white outline-none placeholder:text-gray-400"
+              value={formik.values.title}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              className="mb-1 w-full bg-transparent text-lg font-semibold text-white outline-none placeholder:text-gray-400"
             />
 
+            {formik.touched.title && formik.errors.title && (
+              <p className="mb-3 text-sm text-red-500">
+                {formik.errors.title}
+              </p>
+            )}
+
             <textarea
+              name="description"
               placeholder="Take a note..."
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
+              value={formik.values.description}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
               rows={5}
               className="w-full resize-none bg-transparent text-white outline-none placeholder:text-gray-400"
             />
 
-            <div className="mt-5 flex items-center justify-between">
+            {formik.touched.description &&
+              formik.errors.description && (
+                <p className="mt-1 text-sm text-red-500">
+                  {formik.errors.description}
+                </p>
+              )}
 
-              
+            <div className="mt-5 flex items-center justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="rounded-md px-4 py-2 text-sm text-gray-300 hover:bg-gray-700"
+              >
+                Close
+              </button>
 
-              <div className="flex gap-3">
-
-                <button
-                  onClick={() => setOpen(false)}
-                  className="rounded-md px-4 py-2 text-sm text-gray-300 hover:bg-gray-700"
-                >
-                  Close
-                </button>
-
-                <button
-                  onClick={submit}
-                  className="rounded-md bg-yellow-400 px-5 py-2 text-sm font-semibold text-black hover:bg-yellow-300"
-                >
-                  {editId ? "Update" : "Add"}
-                </button>
-
-              </div>
+              <button
+                type="submit"
+                className="rounded-md bg-yellow-400 px-5 py-2 text-sm font-semibold text-black hover:bg-yellow-300"
+              >
+                {editId ? "Update" : "Add"}
+              </button>
             </div>
-          </div>
+          </form>
         )}
-
       </div>
     </div>
   );
